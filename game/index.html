@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>C9 SKY CLUTCH — 60-Second Aim Rush</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hud-label">SCORE</div>
+      <div id="score" class="hud-big">0</div>
+      <div id="combo" class="hud-combo"></div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-label">TIME</div>
+      <div id="time" class="hud-big">60</div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-label">BEST</div>
+      <div id="best" class="hud-big">0</div>
+      <div id="powerups" class="hud-powerups"></div>
+    </div>
+  </div>
+
+  <!-- Title / attract screen -->
+  <div id="title-screen" class="overlay">
+    <div class="logo-cloud">
+      <svg viewBox="0 0 120 60" aria-hidden="true">
+        <path d="M25 48 a15 15 0 0 1 2-29.8 a20 20 0 0 1 38-6 a14 14 0 0 1 25 8 a12 12 0 0 1 -8 27.8 Z" fill="#fff"/>
+        <text x="60" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="#0a84ff" font-family="Arial, sans-serif">C9</text>
+      </svg>
+    </div>
+    <h1>SKY CLUTCH</h1>
+    <p class="tagline">60 seconds. Pop clouds. Dodge the storm.<br>How clutch are you?</p>
+    <div class="howto">
+      <div><span class="dot dot-cloud"></span> Cloud <b>+10</b> &times; combo</div>
+      <div><span class="dot dot-gold"></span> Golden cloud <b>+50</b></div>
+      <div><span class="dot dot-storm"></span> Storm cloud <b>&minus;25</b> &amp; combo reset</div>
+      <div><span class="dot dot-power"></span> Grab orbs: Slow-Mo &middot; Double &middot; Shield</div>
+    </div>
+    <div class="howto-compact">Cloud +10 &middot; Gold +50 &middot; Storm &minus;25 &middot; Orbs = power-ups</div>
+    <button id="start-btn" class="big-btn">TAP TO START</button>
+    <p class="best-line">Best score: <span id="title-best">0</span></p>
+    <p class="hint">Mouse, touch, or keyboard — click / tap the clouds. Press <b>R</b> to restart anytime.</p>
+  </div>
+
+  <!-- Game over screen -->
+  <div id="over-screen" class="overlay hidden">
+    <h2 id="over-title">TIME UP!</h2>
+    <div id="over-rank" class="rank">ROOKIE</div>
+    <div class="final-score"><span id="final-score">0</span><span class="pts">pts</span></div>
+    <div class="stats">
+      <div>Hits <b id="stat-hits">0</b></div>
+      <div>Accuracy <b id="stat-acc">0%</b></div>
+      <div>Max combo <b id="stat-combo">0</b></div>
+      <div>Golden <b id="stat-gold">0</b></div>
+    </div>
+    <p id="new-best" class="new-best hidden">NEW BEST SCORE!</p>
+    <button id="again-btn" class="big-btn">PLAY AGAIN</button>
+    <p class="hint">or press <b>R</b> / <b>Space</b></p>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
