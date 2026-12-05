@@ -59,12 +59,17 @@ game over + statistik + NEW BEST, PLAY AGAIN restart ronde, mobile tampil.
 
 ## Blocker / langkah berikut (butuh parent/fadli — BUKAN malam ini)
 
-1. **IDE inspection** — IntelliJ IDEA Community 2025.3 terverifikasi: download
-   1.515.485.267 byte + SHA256 `13f4174b…f94959f5` cocok persis dengan checksum
-   resmi; ekstrak ke `idea-IU-253.28294.334/`; `bin/inspect.sh` headless atas
-   proyek game sedang jalan (first run: indexing + init).
-2. **Repo GitHub publik SUDAH ADA** — `bangfadli121-arch/c9-sky-clutch`, HEAD
-   `8a197541e`, 7 file (README, LICENSE MIT, STATUS, game/*, tests/playtest.mjs).
+1. **IDE inspection SELESAI (6 Des ~01:00 WIB)** — IntelliJ IDEA Community 2025.3
+   terverifikasi: download 1.515.485.267 byte + SHA256 `13f4174b…f94959f5` cocok
+   persis dengan checksum resmi; ekstrak ke `idea-IU-253.28294.334/`;
+   `bin/inspect.sh` headless atas proyek game **exit=0**. Hasil: 0 error —
+   64 saran gaya `var`→`let/const` (sengaja gaya ES5, bukan bug), 1 `webkitAudioContext`
+   (API legacy asli, sudah try/catch), 7 simbol `__skyclutch` (hook debug sengaja),
+   1 param tak terpakai + 1 type number→string + 1 format tabel README —
+   **ketiganya sudah diperbaiki, playtest ulang tetap 16/16**. Bukti mentah:
+   `inspect-output/` (9 file XML).
+2. **Repo GitHub publik SUDAH ADA** — `bangfadli121-arch/c9-sky-clutch`
+   (README, LICENSE MIT, STATUS, game/*, tests/playtest.mjs + balance.mjs).
 3. **Keseimbangan skor teruji** — autoplay 60 detik (pemain lumayan, akurasi 58%,
    195 klik): skor **1.385 → SUPERSTAR**; pemain booth biasa diperkirakan
    500–900 (RISING–CLUTCH). Rank terasa pas, tidak perlu tuning darurat.
