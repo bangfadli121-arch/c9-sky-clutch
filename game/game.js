@@ -147,7 +147,7 @@
 
   function updateHud() {
     el.score.textContent = score;
-    el.time.textContent = Math.ceil(timeLeft);
+    el.time.textContent = String(Math.ceil(timeLeft));
     el.best.textContent = best;
     var m = mult();
     el.combo.textContent = comboCount >= 2 ? 'COMBO x' + m + '  (' + comboCount + ')' : '';
@@ -175,7 +175,7 @@
       var e = entities[i];
       var dx = p.x - e.x, dy = p.y - e.y;
       if (dx * dx + dy * dy <= e.r * e.r) {
-        hit(e, p);
+        hit(e);
         return;
       }
     }
@@ -184,7 +184,7 @@
     updateHud();
   }
 
-  function hit(e, p) {
+  function hit(e) {
     e.dead = true;
     if (e.kind === 'orb') {
       if (e.ptype === 'slow') { power.slow = 5; floater(e.x, e.y, 'SLOW-MO!', '#22d3ee'); }
