@@ -33,7 +33,7 @@ cd game && python3 -m http.server 8000
 ## Files
 
 | Path | What it is |
-|---|---|
+| --- | --- |
 | `game/index.html` | Page, HUD, title + game-over screens |
 | `game/style.css` | All styling incl. portrait-phone compact mode |
 | `game/game.js` | Game logic: spawning, combo, power-ups, audio, ranks |
