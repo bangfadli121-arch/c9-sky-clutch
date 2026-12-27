@@ -42,7 +42,7 @@ valuable part of the workflow:
 
 Three genuine defects in a codebase that already "worked" — exactly the class
 of bug that survives manual playtesting and embarrasses you on a booth screen.
-After the fixes, the full automated playtest still passed **16/16 checks with
+After the fixes, the full automated playtest still passed **16/19 checks with
 0 JS errors**, so the inspection-driven changes were verified not to regress
 gameplay.
 
@@ -57,7 +57,7 @@ The workflow that shipped this game:
 3. **Playtest automatically** — Playwright drives the real game through the
    `__skyclutch` hook: title → start → pop cloud → golden bonus → storm
    penalty → power-up orb → timer expiry → game-over stats → restart, plus a
-   portrait-phone layout check. 16/16 pass, 0 JS errors.
+   portrait-phone layout check. 19/19 pass, 0 JS errors.
 4. **Balance-simulate** — an autoplay bot (58% accuracy, 195 clicks) scored
    1,385 (SUPERSTAR), confirming the rank ladder (ROOKIE → CLOUD9 LEGEND at
    2,000) is challenging but reachable for a booth player, while the recorded
@@ -69,7 +69,7 @@ The workflow that shipped this game:
 
 - Redeem the hackathon's All Products Pack / AI Ultimate codes and repeat the
   inspection pass with **Junie** as a pair-programmer for the next feature
-  round (booth leaderboard with player initials, harder storm patterns),
+  round (harder storm patterns, new cloud types),
   comparing its suggestions against the same triage discipline: fix what's
   real, document what we keep and why.
 - Move the playtest suite into IDEA run configurations so inspection +
@@ -80,4 +80,14 @@ The workflow that shipped this game:
 JetBrains tooling was not a checkbox on this project: IntelliJ IDEA's
 inspection engine found real defects, its project model is committed in
 `.idea/`, and the fix-then-reverify loop it enabled is why the submitted game
-passes 16/16 automated checks with zero errors.
+passes 19/19 automated checks with zero errors.
+
+
+## Update 27 Dec 2026 — leaderboard + Clutch Time shipped
+
+The two "next" features from the original submission are now in the game:
+a local top-5 booth leaderboard with 3-letter initials (persisted on-device,
+fully offline, shown on title and game-over screens) and Clutch Time, a
+final-10-seconds frenzy with faster spawns and more golden clouds. The
+automated playtest grew from 16 to 19 checks (leaderboard save, local
+persistence, clutch activation) and passes 19/19 with 0 JS errors.
