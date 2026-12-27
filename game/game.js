@@ -26,7 +26,12 @@
     statGold: document.getElementById('stat-gold'),
     newBest: document.getElementById('new-best'),
     startBtn: document.getElementById('start-btn'),
-    againBtn: document.getElementById('again-btn')
+    againBtn: document.getElementById('again-btn'),
+    titleBoard: document.getElementById('title-board'),
+    overBoard: document.getElementById('over-board'),
+    initials: document.getElementById('initials'),
+    saveBtn: document.getElementById('save-btn'),
+    saveRow: document.getElementById('save-row')
   };
 
   var state = 'title'; // title | playing | over
@@ -38,10 +43,43 @@
   var comboCount = 0, comboTimer = 0, maxCombo = 0;
   var hits = 0, shots = 0, goldHits = 0;
   var spawnTimer = 0, orbTimer = 8, elapsed = 0;
+  var attractTimer = 1; // title-screen demo clouds (attract mode)
   var power = { slow: 0, dbl: 0, shield: 0 };
   var shake = 0;
+  var clutchAnnounced = false;
 
   try { best = parseInt(localStorage.getItem('skyclutch_best') || '0', 10) || 0; } catch (e) { best = 0; }
+
+  // ---------- booth leaderboard (local, offline, top 5) ----------
+  var board = [];
+  try { board = JSON.parse(localStorage.getItem('skyclutch_board') || '[]') || []; } catch (e) { board = []; }
+  if (!Array.isArray(board)) board = [];
+  var savedThisRound = false, lastSavedAt = -1;
+  function renderBoard(elm) {
+    if (!board.length) { elm.classList.add('hidden'); elm.innerHTML = ''; return; }
+    var html = '<h3>BOOTH LEADERBOARD</h3><ol>';
+    for (var i = 0; i < board.length; i++) {
+      html += '<li' + (i === lastSavedAt ? ' class="me"' : '') + '><span>' + (i + 1) + '. ' +
+        String(board[i].name).replace(/[<>&"]/g, '') + '</span><span>' + board[i].score + '</span></li>';
+    }
+    elm.innerHTML = html + '</ol>';
+    elm.classList.remove('hidden');
+  }
+  function renderBoards() { renderBoard(el.titleBoard); renderBoard(el.overBoard); }
+  function saveToBoard() {
+    if (savedThisRound || state !== 'over') return;
+    var name = (el.initials.value || 'ACE').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'ACE';
+    board.push({ name: name, score: score });
+    board.sort(function (a, b) { return b.score - a.score; });
+    board = board.slice(0, 5);
+    lastSavedAt = -1;
+    for (var i = 0; i < board.length; i++) if (board[i].name === name && board[i].score === score) { lastSavedAt = i; break; }
+    try { localStorage.setItem('skyclutch_board', JSON.stringify(board)); } catch (e) {}
+    savedThisRound = true;
+    el.saveBtn.disabled = true;
+    el.saveBtn.textContent = lastSavedAt >= 0 ? 'ON THE BOARD!' : 'SAVED';
+    renderBoards();
+  }
 
   // ---------- audio (procedural, no assets) ----------
   var audioCtx = null;
@@ -70,7 +108,8 @@
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function mult() { return Math.min(5, 1 + Math.floor(comboCount / 4)); }
   function speedFactor() { return (power.slow > 0 ? 0.5 : 1) * (1 + elapsed / ROUND_LEN * 0.9); }
-  function spawnInterval() { return Math.max(420, 900 - elapsed * 8); }
+  function clutch() { return state === 'playing' && timeLeft <= 10; }
+  function spawnInterval() { var base = Math.max(420, 900 - elapsed * 8); return clutch() ? base * 0.55 : base; }
 
   function makeCloud(kind) {
     var fromLeft = Math.random() < 0.5;
@@ -90,7 +129,8 @@
 
   function spawnOne() {
     var roll = Math.random();
-    var kind = roll < 0.08 ? 'gold' : (roll < 0.08 + Math.min(0.26, 0.16 + elapsed * 0.0016) ? 'storm' : 'cloud');
+    var goldP = clutch() ? 0.14 : 0.08;
+    var kind = roll < goldP ? 'gold' : (roll < goldP + Math.min(0.26, 0.16 + elapsed * 0.0016) ? 'storm' : 'cloud');
     entities.push(makeCloud(kind));
   }
 
@@ -112,6 +152,8 @@
     hits = 0; shots = 0; goldHits = 0;
     spawnTimer = 0.4; orbTimer = 8;
     power = { slow: 0, dbl: 0, shield: 0 };
+    savedThisRound = false; lastSavedAt = -1; clutchAnnounced = false;
+    el.initials.value = ''; el.saveBtn.disabled = false; el.saveBtn.textContent = 'SAVE TO BOARD';
     state = 'playing';
     el.title.classList.add('hidden');
     el.over.classList.add('hidden');
@@ -134,6 +176,8 @@
     el.overTitle.textContent = score >= 1200 ? 'ABSOLUTELY CLUTCH!' : (score >= 700 ? 'CLUTCH!' : 'TIME UP!');
     el.newBest.classList.toggle('hidden', !isBest);
     el.best.textContent = best;
+    el.titleBest.textContent = best;
+    renderBoards();
     el.over.classList.remove('hidden');
   }
 
@@ -148,6 +192,7 @@
   function updateHud() {
     el.score.textContent = score;
     el.time.textContent = String(Math.ceil(timeLeft));
+    el.time.classList.toggle('clutch', clutch());
     el.best.textContent = best;
     var m = mult();
     el.combo.textContent = comboCount >= 2 ? 'COMBO x' + m + '  (' + comboCount + ')' : '';
@@ -227,8 +272,11 @@
   canvas.addEventListener('pointerdown', onPointer);
   el.startBtn.addEventListener('click', startGame);
   el.againBtn.addEventListener('click', startGame);
+  el.saveBtn.addEventListener('click', saveToBoard);
+  el.initials.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') saveToBoard(); ev.stopPropagation(); });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'r' || ev.key === 'R') { if (state !== 'title') startGame(); }
+    if (document.activeElement === el.initials) return;
     if ((ev.key === ' ' || ev.key === 'Enter') && state !== 'playing') { ev.preventDefault(); startGame(); }
   });
 
@@ -279,10 +327,32 @@
       fl.life -= dt; fl.y -= 42 * dt;
       if (fl.life <= 0) floaters.splice(f, 1);
     }
+    // Attract mode: while on the title screen, drift demo clouds across the
+    // canvas behind the (semi-transparent) overlay so the booth draws eyes.
+    // startGame() resets entities, so none of these ever leak into a round;
+    // clicks are ignored in title state, so they can never score.
+    if (state === 'title') {
+      attractTimer -= dt;
+      if (attractTimer <= 0) {
+        entities.push(makeCloud(Math.random() < 0.12 ? 'gold' : 'cloud'));
+        attractTimer = rand(0.9, 1.6);
+      }
+      for (var a = entities.length - 1; a >= 0; a--) {
+        var ae = entities[a];
+        ae.bob += ae.bobSpeed * dt;
+        ae.x += ae.vx * dt;
+        if (ae.x < -110 || ae.x > W + 110) entities.splice(a, 1);
+      }
+    }
     if (state !== 'playing') return;
 
     elapsed += dt;
     timeLeft -= dt;
+    if (clutch() && !clutchAnnounced) {
+      clutchAnnounced = true;
+      floater(W / 2, 120, 'CLUTCH TIME!', '#ffd23e');
+      sfx('gold');
+    }
     if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) comboCount = 0; }
     if (power.slow > 0) power.slow -= dt;
     if (power.dbl > 0) power.dbl -= dt;
@@ -413,6 +483,7 @@
   // ---------- init ----------
   el.titleBest.textContent = best;
   el.best.textContent = best;
+  renderBoards();
   updateHud();
   requestAnimationFrame(frame);
 
@@ -423,6 +494,8 @@
     get timeLeft() { return timeLeft; },
     get entities() { return entities.map(function (e) { return { kind: e.kind, x: e.x, y: e.y, r: e.r, ptype: e.ptype || null }; }); },
     get hits() { return hits; },
+    get board() { return board.slice(); },
+    get clutch() { return clutch(); },
     get shots() { return shots; },
     start: startGame,
     setTimeLeft: function (s) { timeLeft = s; },
