@@ -88,12 +88,27 @@ check('final score shown', parseInt(finalScore, 10) === score3, 'final=' + final
 check('rank shown', rank.length > 0, 'rank=' + rank);
 await page.screenshot({ path: path.join(SHOTS, '03-gameover.png') });
 
+// 7b. Booth leaderboard: save initials, board shows, persists in localStorage
+await page.fill('#initials', 'ACE');
+await page.click('#save-btn');
+await page.waitForTimeout(200);
+const boardTxt = await page.evaluate(() => document.getElementById('over-board').textContent);
+check('leaderboard shows saved initials', boardTxt.includes('ACE'), 'board="' + boardTxt + '"');
+const stored = await page.evaluate(() => localStorage.getItem('skyclutch_board'));
+check('leaderboard persisted locally', !!stored && stored.includes('ACE'), 'stored=' + stored);
+await page.screenshot({ path: path.join(SHOTS, '10-leaderboard.png') });
+
 // 8. Play again restarts
 await page.click('#again-btn');
 await page.waitForTimeout(300);
 const st = await page.evaluate(() => window.__skyclutch.state);
 const sc = await page.evaluate(() => window.__skyclutch.score);
 check('play again restarts round', st === 'playing' && sc === 0, 'state=' + st + ' score=' + sc);
+
+// 8b. Clutch time in final 10 seconds
+await page.evaluate(() => window.__skyclutch.setTimeLeft(9));
+await page.waitForTimeout(300);
+check('clutch time active under 10s', await page.evaluate(() => window.__skyclutch.clutch));
 
 // 9. Mobile viewport renders
 const mob = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
