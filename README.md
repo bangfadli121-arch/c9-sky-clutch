@@ -47,7 +47,7 @@ cd game && python3 -m http.server 8000
 | `game/index.html` | Page, HUD, title + game-over screens |
 | `game/style.css` | All styling incl. portrait-phone compact mode |
 | `game/game.js` | Game logic: spawning, combo, power-ups, audio, ranks |
-| `tests/playtest.mjs` | Headless Playwright playtest (16 checks) |
+| `tests/playtest.mjs` | Headless Playwright playtest (19 checks) |
 | `tests/balance.mjs` | Autoplay balance simulation |
 | `shots/` | Playtest screenshots (title, gameplay, game over, mobile) |
 | `.idea/` | IntelliJ IDEA project files (JetBrains evidence) |
@@ -74,7 +74,7 @@ procedural WebAudio — no third-party assets, no Riot/VALORANT IP.
 
 ## Hackathon submission checklist
 
-- [x] Working minigame, tested headless (16/16 playtest checks, 0 JS errors)
+- [x] Working minigame, tested headless (19/19 playtest checks, 0 JS errors)
 - [x] Public repo with open-source license (MIT)
 - [x] Demo video (77s, under the 3-minute limit), public on YouTube
 - [x] Devpost submission published (Category 3: Event Mini Game)
@@ -84,7 +84,7 @@ procedural WebAudio — no third-party assets, no Riot/VALORANT IP.
 ## Test
 
 ```bash
-node tests/playtest.mjs   # needs Playwright Chromium; 16 checks
+node tests/playtest.mjs   # needs Playwright Chromium; 19 checks
 ```
 
 ## License
