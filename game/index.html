@@ -47,6 +47,7 @@
     <div class="howto-compact">Cloud +10 &middot; Gold +50 &middot; Storm &minus;25 &middot; Orbs = power-ups</div>
     <button id="start-btn" class="big-btn">TAP TO START</button>
     <p class="best-line">Best score: <span id="title-best">0</span></p>
+    <div id="title-board" class="board hidden"></div>
     <p class="hint">Mouse, touch, or keyboard — click / tap the clouds. Press <b>R</b> to restart anytime.</p>
   </div>
 
@@ -62,6 +63,11 @@
       <div>Golden <b id="stat-gold">0</b></div>
     </div>
     <p id="new-best" class="new-best hidden">NEW BEST SCORE!</p>
+    <div id="save-row" class="save-row">
+      <input id="initials" maxlength="3" placeholder="AAA" aria-label="Your initials for the booth leaderboard" autocomplete="off">
+      <button id="save-btn" class="save-btn">SAVE TO BOARD</button>
+    </div>
+    <div id="over-board" class="board hidden"></div>
     <button id="again-btn" class="big-btn">PLAY AGAIN</button>
     <p class="hint">or press <b>R</b> / <b>Space</b></p>
   </div>
